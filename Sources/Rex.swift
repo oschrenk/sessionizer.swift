@@ -160,9 +160,8 @@ private func createRexSession(
 func openRexEntry(_ entry: Entry, configDir: String, on server: String? = nil) throws {
   let id = try rexSessionID(label: entry.label, in: rex("ls", "--json", on: server))
     ?? createRexSession(entry, configDir: configDir, on: server)
-  // the app connects to the local server and lists remote sessions there too, so no -S
   do {
-    try rex("do", "session.select", "session_id=\(id)")
+    try rex("do", "session.select", "session_id=\(id)", on: server)
   } catch {
     throw LayoutError(description: "\(error)\nIs Remote Control on, under Rex Settings → Server?")
   }
