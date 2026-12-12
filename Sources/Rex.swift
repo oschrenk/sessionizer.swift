@@ -103,9 +103,10 @@ func rexSteps(_ layout: Layout, path: String) throws -> [RexStep] {
 
 /// Creates the session and applies its layout, or removes what it created and throws.
 private func createRexSession(
-  _ entry: Entry, configDir: String, on server: String?
+  _ entry: Entry, configDir: String, plain: Bool, on server: String?
 ) throws -> String {
-  let steps = try rexSteps(resolveLayout(entry, configDir: configDir), path: entry.path)
+  let layout = try resolveLayout(entry, configDir: configDir, plain: plain)
+  let steps = try rexSteps(layout, path: entry.path)
   var session = ""
   var firstWindow = ""
   var blocks: [[Int]: String] = [:]
@@ -157,9 +158,11 @@ private func createRexSession(
 }
 
 /// Opens the entry on `server`, a host label, or on this Mac when nil.
-func openRexEntry(_ entry: Entry, configDir: String, on server: String? = nil) throws {
+func openRexEntry(
+  _ entry: Entry, configDir: String, plain: Bool = false, on server: String? = nil
+) throws {
   let id = try rexSessionID(label: entry.label, in: rex("ls", "--json", on: server))
-    ?? createRexSession(entry, configDir: configDir, on: server)
+    ?? createRexSession(entry, configDir: configDir, plain: plain, on: server)
   do {
     try rex("do", "session.select", "session_id=\(id)", on: server)
   } catch {

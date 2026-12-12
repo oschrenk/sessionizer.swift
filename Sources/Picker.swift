@@ -44,14 +44,15 @@ final class PickerModel {
     hostIndex = (hostIndex + delta + count) % count
   }
 
-  func open() {
+  /// `plain` opens a new session with `simpleLayout`, ignoring any layout file.
+  func open(plain: Bool = false) {
     let matches = filtered
     guard matches.indices.contains(selection) else { return }
     do {
       if backend == "rex" {
-        try openRexEntry(matches[selection], configDir: configDir, on: server)
+        try openRexEntry(matches[selection], configDir: configDir, plain: plain, on: server)
       } else {
-        try openEntry(matches[selection], configDir: configDir)
+        try openEntry(matches[selection], configDir: configDir, plain: plain)
       }
       exit(0)
     } catch {
@@ -76,6 +77,8 @@ let pickerSize = NSSize(width: 560, height: 450)
 struct PickerView: View {
   @Bindable var model: PickerModel
   @FocusState private var focused: Bool
+  /// Option is held, so Return opens without the layout.
+  @State private var plain = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -87,6 +90,11 @@ struct PickerView: View {
           .tint(Gruvbox.orange)
           .focused($focused)
           .onSubmit { model.open() }
+          .onKeyPress(.return, phases: .down) { press in
+            guard press.modifiers.contains(.option) else { return .ignored }
+            model.open(plain: true)
+            return .handled
+          }
           .onKeyPress(.upArrow) { model.move(-1); return .handled }
           .onKeyPress(.downArrow) { model.move(1); return .handled }
           // Shift-Tab arrives as the backtab character
@@ -97,6 +105,11 @@ struct PickerView: View {
           }
           .onExitCommand { exit(0) }
 
+        if plain {
+          Text("no layout")
+            .font(.system(size: 15))
+            .foregroundStyle(Gruvbox.gray)
+        }
         if model.backend == "rex" {
           Text(model.hostName)
             .font(.system(size: 15))
@@ -135,6 +148,7 @@ struct PickerView: View {
       }
     }
     .frame(width: pickerSize.width, height: pickerSize.height)
+    .onModifierKeysChanged(mask: .option) { _, keys in plain = !keys.isEmpty }
     // a dark tint keeps the text readable over bright windows
     .glassEffect(.regular.tint(Gruvbox.bg.opacity(0.6)), in: .rect(cornerRadius: 26))
     .onAppear {

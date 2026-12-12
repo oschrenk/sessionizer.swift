@@ -67,9 +67,9 @@ func simpleLayout(name: String, path: String) -> Layout {
   ])
 }
 
-/// The entry's layout file when one resolves, else `simpleLayout`.
-func resolveLayout(_ entry: Entry, configDir: String) throws -> Layout {
-  guard let resolved = resolveLayoutPath(
+/// The entry's layout file when one resolves, else `simpleLayout`; `plain` skips the layout file.
+func resolveLayout(_ entry: Entry, configDir: String, plain: Bool = false) throws -> Layout {
+  guard !plain, let resolved = resolveLayoutPath(
     sessionPath: entry.path, layout: entry.layout, layoutPath: entry.layoutPath, configDir: configDir
   ) else {
     return simpleLayout(name: entry.label, path: entry.path)

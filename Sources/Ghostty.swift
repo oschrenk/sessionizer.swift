@@ -146,8 +146,8 @@ func buildScript(path: String, title: String, layout: Layout) throws -> (String,
 
 /// Port of the Ghostty branch of the Go `StartSession`.
 @MainActor
-func openEntry(_ entry: Entry, configDir: String) throws {
-  let layout = try resolveLayout(entry, configDir: configDir)
+func openEntry(_ entry: Entry, configDir: String, plain: Bool = false) throws {
+  let layout = try resolveLayout(entry, configDir: configDir, plain: plain)
   let (text, args) = try buildScript(path: entry.path, title: entry.label, layout: layout)
   try runHandler(text, args: args)
 }

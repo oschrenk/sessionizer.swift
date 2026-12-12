@@ -73,6 +73,15 @@ struct LayoutTests {
     ]))
   }
 
+  @Test func `plain ignores a resolving layout file`() throws {
+    let entry = try Entry(
+      label: "test-window", path: "/home/user", layoutPath: fixture("basic_layout")
+    )
+    let simple = simpleLayout(name: entry.label, path: entry.path)
+    #expect(try resolveLayout(entry, configDir: "") != simple)
+    #expect(try resolveLayout(entry, configDir: "", plain: true) == simple)
+  }
+
   @Test func `basic layout reads`() throws {
     let layout = try readLayout(path: fixture("basic_layout"))
     #expect(layout == Layout(windows: [
